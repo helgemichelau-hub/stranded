@@ -1,38 +1,27 @@
-# Gestrandet — Monetarisierungs-Setup
+# Supporter-Pack (2,99 €)
 
-## Supporter Pack (2,99 €) — kosmetisch, kein Pay-to-Win
+Schaltet drei Outfits frei: Schattenwandler, Sonnenuntergang, Tiefsee. Rein optisch, kein Spielvorteil.
 
-Schaltet 3 exklusive Outfits frei: Schattenwandler, Sonnenuntergang, Tiefsee.
-Diese geben **keinen Spielvorteil** — rein optisch.
+**Stand:** unsichtbar. Solange kein echter Link eingetragen ist, sehen Spieler weder Kaufknopf noch gesperrte Supporter-Outfits.
 
-## Code-System
+## Einschalten
 
-Gültige Unlock-Codes (NICHT im Quelltext, nur ihre Hashes):
-- `ISLAND-HERO`
-- `SURVIVOR-99`
-- `CASTAWAY-PRO`
-- `OCEAN-BOUND`
+1. In Stripe einen Payment Link über 2,99 € anlegen.
+2. In `js/config.js` bei `SUPPORTER_LINK` eintragen, zum Beispiel `'https://buy.stripe.com/…'`.
+3. In Stripe die Erfolgs-Adresse auf `https://DEINE-DOMAIN/?supporter=CODE` setzen.
 
-Im Quellcode liegen nur die djb2-Hashes dieser Codes. Ein Angreifer kann
-die Codes nicht durch bloßes Lesen des Quelltexts gewinnen.
+## Freischalt-Codes
 
-## Stripe-Einrichtung (TODO vor Launch)
+Die Codes stehen absichtlich nicht mehr in dieser Datei. Sie lagen vorher im öffentlichen Repository und sind auch in dessen Verlauf noch lesbar. **Vor dem Verkaufsstart neue Codes festlegen.**
 
-1. **Stripe Payment Link erstellen**: dashboard.stripe.com → Payment Links → 2,99 € Einmalzahlung
-2. **Success-URL setzen** auf: `https://DEINE-DOMAIN/?supporter=ISLAND-HERO`
-   (das schaltet nach Kauf automatisch frei)
-3. **Den Link** in `index.html` ersetzen: Suche `https://buy.stripe.com/test_placeholder`
+So kommt ein neuer Code ins Spiel: Im Browser auf der Spielseite die Konsole öffnen und ausführen
 
-### Wichtige ehrliche Einschränkung
+    let s = 'NEUER-CODE' + 'gestrandet_2024_xK9', h = 0;
+    for (const c of s) h = ((h << 5) - h + c.charCodeAt(0)) | 0;
+    (h >>> 0).toString(16).padStart(8, '0')
 
-Bei einer **statischen PWA ohne Backend** ist der Unlock clientseitig.
-Technisch versierte Nutzer können `META.supporter = true` in der Browser-
-Konsole setzen. Das ist bei reinen Web-Spielen normal und akzeptabel, weil:
+Das Ergebnis in `js/config.js` bei `SUPPORTER_HASHES` eintragen und die alten Werte löschen.
 
-- Der Kauf **freiwilliger Support** ist (kosmetisch, kein Vorteil)
-- Die Mehrheit der Nutzer keine DevTools öffnet
-- Echte Sicherheit nur mit Server möglich wäre (Vercel Function + Stripe Webhook)
+## Grenze dieser Lösung
 
-**Empfehlung für echten Schutz** (falls gewünscht):
-Eine kleine Vercel Serverless Function, die den Stripe Webhook empfängt
-und pro Kauf einen einmaligen, signierten Code generiert. ~30 Zeilen Code.
+Die Freischaltung passiert im Browser und lässt sich mit etwas Technikwissen umgehen. Für freiwillige Unterstützung ist das vertretbar. Echter Schutz braucht einen Server, etwa eine Vercel Function mit Stripe-Webhook, die pro Kauf einen eigenen Code ausgibt.
